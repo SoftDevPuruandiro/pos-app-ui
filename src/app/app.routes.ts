@@ -6,11 +6,19 @@ import { Inventario } from './inventario/inventario';
 import { CorteCaja } from './corte-caja/corte-caja';
 import { Dashboard } from './dashboard/dashboard';
 import { Configuracion } from './configuracion/configuracion';
+
+import { authGuard } from './guards/auth-guard';
+
 export const routes: Routes = [
+  // Ruta de login no protegida
   { path: 'login', component: Login },
+
+  // Rutas protegidas que requieren autenticación
+  // Si el usuario no está autenticado, será redirigido al login por el guard
   {
     path: '',
     component: Layout,
+    canActivate: [authGuard], // Aplica el guard a la ruta padre
     children: [
       { path: 'dashboard', component: Dashboard },
       { path: 'ventas', component: Ventas },

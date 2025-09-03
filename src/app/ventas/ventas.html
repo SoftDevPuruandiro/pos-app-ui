@@ -11,7 +11,7 @@
                                 <mat-autocomplete #auto="matAutocomplete" autoActiveFirstOption
                                         (optionSelected)="agregarProducto($event.option.value)">
                                         <mat-option *ngFor="let prod of filteredProductos" [value]="prod">
-                                                {{ prod.codigo }} - {{ prod.nombre }} (${{ prod.precio }})
+                                                {{ prod.codigo }} - {{ prod.nombre }} ({{ prod.precio_venta | currency: 'MXN' }})
                                         </mat-option>
                                 </mat-autocomplete>
                         </mat-form-field>
@@ -20,7 +20,7 @@
 
                 <div class="totales">
                         <span>Total productos: <strong>{{ totalProductos }}</strong></span>
-                        <span>Total: <strong>${{ totalDinero }}</strong></span>
+                        <span>Total: <strong>${{ totalDinero | currency: 'MXN' }}</strong></span>
                 </div>
                 <div style="margin-bottom:1rem; max-width:300px;">
                     <mat-form-field appearance="outline" style="width:100%;">
@@ -45,7 +45,7 @@
                 </ng-container>
                 <ng-container matColumnDef="precio">
                     <th mat-header-cell *matHeaderCellDef>Precio</th>
-                    <td mat-cell *matCellDef="let prod">${{ prod.precio }}</td>
+                    <td mat-cell *matCellDef="let prod">${{ prod.precio_venta | currency: 'MXN' }}</td>
                 </ng-container>
                 <ng-container matColumnDef="cantidad">
                     <th mat-header-cell *matHeaderCellDef>Cantidad</th>

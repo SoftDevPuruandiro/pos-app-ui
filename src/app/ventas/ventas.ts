@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component, ViewChild, ElementRef, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,9 +9,19 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
+import { ProductoService } from '../services/producto/producto-service';
+import { VentaService } from '../services/ventas/venta-service';
+import { Producto } from '../models/models';
+import { Venta, VentaDetalle } from '../models/models'; // Se importan las interfaces Venta y VentaDetalle
+import { Subscription } from 'rxjs';
+
+interface ItemVenta extends Producto {
+  cantidad: number;
+}
 
 @Component({
   selector: 'app-ventas',
+  standalone: true,
   imports: [
     CommonModule,
     FormsModule,
@@ -22,29 +32,38 @@ import { MatSelectModule } from '@angular/material/select';
     MatButtonModule,
     MatTableModule,
     MatIconModule,
-  MatAutocompleteModule,
-  MatSelectModule
+    MatAutocompleteModule,
+    MatSelectModule
   ],
   templateUrl: './ventas.html',
   styleUrl: './ventas.scss'
 })
-export class Ventas {
+export class Ventas implements OnInit, OnDestroy {
   metodoPago: string = 'Efectivo';
   @ViewChild('searchInput') searchInput!: ElementRef;
 
-  productos = [
-    { codigo: 'A001', nombre: 'Manzana', precio: 10 },
-    { codigo: 'A002', nombre: 'Plátano', precio: 8 },
-    { codigo: 'A003', nombre: 'Naranja', precio: 12 },
-    { codigo: 'B001', nombre: 'Leche', precio: 20 },
-    { codigo: 'B002', nombre: 'Pan', precio: 5 },
-    { codigo: 'C001', nombre: 'Café', precio: 30 }
-  ];
-
-  venta: Array<{ codigo: string; nombre: string; precio: number; cantidad: number }> = [];
-
+  productos: Producto[] = [];
+  venta: ItemVenta[] = [];
   searchControl = new FormControl('');
-  filteredProductos: any[] = [];
+  filteredProductos: Producto[] = [];
+  private productoSubscription!: Subscription;
+  private productoService = inject(ProductoService);
+  private ventaService = inject(VentaService);
+
+  constructor() {}
+
+  ngOnInit() {
+    this.obtenerProductos();
+    this.searchControl.valueChanges.subscribe(value => {
+      this.filteredProductos = this._filter(value || '');
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.productoSubscription) {
+      this.productoSubscription.unsubscribe();
+    }
+  }
 
   ngAfterViewInit() {
     setTimeout(() => {
@@ -57,31 +76,36 @@ export class Ventas {
     document.addEventListener('click', (e: any) => {
       const input = this.searchInput?.nativeElement;
       if (!input) return;
-      // Si el click no es en el input ni en una opción del autocomplete, vuelve a enfocar
       if (!input.contains(e.target) && !document.querySelector('.mat-autocomplete-panel')?.contains(e.target)) {
         setTimeout(() => input.focus(), 100);
       }
     });
   }
 
-  ngOnInit() {
-    this.searchControl.valueChanges.subscribe(value => {
-      this.filteredProductos = this._filter(value || '');
+  private obtenerProductos() {
+    this.productoSubscription = this.productoService.obtenerProductos().subscribe({
+      next: (data: Producto[]) => {
+        this.productos = data;
+        this.filteredProductos = data;
+      },
+      error: (err) => {
+        console.error('Error al obtener productos:', err);
+      }
     });
   }
 
-  _filter(value: any): any[] {
+  private _filter(value: any): Producto[] {
     const filterValue = typeof value === 'string' ? value.toLowerCase() : '';
     return this.productos.filter(option =>
-      option.nombre.toLowerCase().includes(filterValue) || option.codigo.toLowerCase().includes(filterValue)
+      option.nombre.toLowerCase().includes(filterValue) || (option.codigo?.toLowerCase() || '').includes(filterValue)
     );
   }
 
-  agregarProducto(prod: any) {
+  agregarProducto(prod: Producto) {
     const existente = this.venta.find(p => p.codigo === prod.codigo);
     if (existente) {
       existente.cantidad++;
-      this.venta = [...this.venta]; // Forzar render
+      this.venta = [...this.venta];
     } else {
       this.venta = [...this.venta, { ...prod, cantidad: 1 }];
     }
@@ -98,15 +122,15 @@ export class Ventas {
     }
   }
 
-  aumentarCantidad(prod: any) {
+  aumentarCantidad(prod: ItemVenta) {
     prod.cantidad++;
   }
 
-  disminuirCantidad(prod: any) {
+  disminuirCantidad(prod: ItemVenta) {
     if (prod.cantidad > 1) prod.cantidad--;
   }
 
-  eliminarProducto(prod: any) {
+  eliminarProducto(prod: ItemVenta) {
     this.venta = this.venta.filter(p => p.codigo !== prod.codigo);
   }
 
@@ -115,17 +139,51 @@ export class Ventas {
   }
 
   get totalDinero() {
-    return this.venta.reduce((acc, p) => acc + p.precio * p.cantidad, 0);
+    return this.venta.reduce((acc, p) => acc + p.precio_venta * p.cantidad, 0);
   }
 
   finalizarVenta() {
-    // Aquí iría la lógica para guardar la venta
-    this.venta = [];
-    this.metodoPago = 'Efectivo';
+    if (this.venta.length === 0) {
+      return;
+    }
+
+    const detallesVenta: VentaDetalle[] = this.venta.map(item => ({
+      producto_id: item.id!,
+      cantidad: item.cantidad,
+      precio_unitario: item.precio_venta,
+      subtotal: item.precio_venta * item.cantidad,
+      venta_id: 0
+    }));
+
+    // Se formatea la fecha al formato YYYY-MM-DD HH:mm:ss que MySQL espera
+    const now = new Date();
+    const pad = (num: number) => (num < 10 ? '0' : '') + num;
+    const formattedDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+    const ventaPayload: Venta = {
+      total: this.totalDinero,
+      metodo_pago: this.metodoPago,
+      fecha: formattedDate,
+      usuario_id: 1, // Este valor debe ser dinámico una vez que se implemente la autenticación.
+      detalles: detallesVenta
+    };
+    
+    this.ventaService.registrarVenta(ventaPayload).subscribe({
+      next: (res) => {
+        console.log('Venta registrada con éxito:', res);
+        this.venta = [];
+        this.metodoPago = 'Efectivo';
+        this.searchInput?.nativeElement.focus();
+      },
+      error: (err) => {
+        console.error('Error al registrar la venta:', err);
+      }
+    });
   }
 
   cancelarVenta() {
     this.venta = [];
     this.metodoPago = 'Efectivo';
+    this.searchInput?.nativeElement.focus();
   }
 }
