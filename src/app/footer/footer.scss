@@ -1,0 +1,34 @@
+.app-footer {
+  width: 100%;
+  background: #000000;
+  color: #fff;
+  text-align: center;
+  padding: 1rem 0;
+//   position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.footer-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer-team {
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+@media (max-width: 700px) {
+  .app-footer {
+    font-size: 0.95rem;
+    padding: 0.7rem 0;
+  }
+  .footer-content {
+    gap: 0.2rem;
+  }
+}

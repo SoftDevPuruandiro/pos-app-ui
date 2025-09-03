@@ -1,0 +1,119 @@
+.ventas-table tr:nth-child(even) { background: #e3f2fd; }
+.ventas-table tr:nth-child(odd) { background: #fff; }
+
+
+.ventas-card {
+	max-width: 2000px;
+	margin: 2.5rem auto;
+	padding: 2.5rem 2rem;
+	box-shadow: 0 4px 24px rgba(44, 62, 80, 0.10);
+	border-radius: 16px;
+	background: #fff;
+}
+
+.search-bar {
+	width: 50%;
+	margin-bottom: 2rem;
+}
+
+.totales {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 1.5rem;
+	font-size: 1.2rem;
+	font-weight: 500;
+}
+
+.ventas-table {
+	width: 100%;
+	font-size: 1.15rem;
+	margin-bottom: 2rem;
+	border-radius: 12px;
+	overflow: hidden;
+	background: #fff;
+	box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+}
+
+.ventas-table th, .ventas-table td {
+	padding: 1rem 1.2rem;
+	text-align: left;
+}
+
+.ventas-table th {
+	background: #1a81bc;
+	color: #fff;
+	font-weight: 600;
+	font-size: 1.1rem;
+}
+
+.ventas-table tr {
+	border-bottom: 1px solid #e0e0e0;
+}
+
+.ventas-table tr:last-child {
+	border-bottom: none;
+}
+
+.acciones-venta {
+	display: flex;
+	gap: 1.5rem;
+	justify-content: flex-end;
+	margin-top: 2rem;
+}
+
+.ventas-container {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2rem;
+	align-items: flex-start;
+}
+
+.add-venta-card {
+	min-width: 320px;
+	max-width: 350px;
+	box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+	border-radius: 10px;
+}
+
+.add-venta-form {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.ventas-list-card {
+	flex: 1;
+	min-width: 320px;
+	box-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+	border-radius: 10px;
+}
+
+.ventas-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.venta-item {
+	display: flex;
+	justify-content: space-between;
+	padding: 0.5rem 0.8rem;
+	background: #f2f2f2;
+	border-radius: 6px;
+	font-size: 0.98rem;
+}
+
+.ventas-title{
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .inventario-table {
+    font-size: 1rem; /* Puedes reducir un poco la fuente si lo deseas */
+  }
+}
+
+.tabla-scroll-container {
+  width: 100%;
+  overflow-x: auto;
+}

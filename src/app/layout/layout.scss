@@ -1,0 +1,28 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+}
+.layout-content {
+  margin-top: 4.5rem;
+}
+
+.main-content {
+  padding: 2rem 0.5rem;
+  background-color: #f7f9fa;
+  min-height: 100vh;
+
+}
+
+.navbar-brand img {
+  background: #fff;
+  padding: 2px;
+}
+
+.navbar .active {
+  background-color: #1a81bc !important;
+  color: #fff !important;
+  border-radius: 6px;
+}

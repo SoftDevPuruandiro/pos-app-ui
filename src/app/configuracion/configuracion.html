@@ -1,0 +1,27 @@
+<mat-card class="configuracion-card">
+  <mat-card-title class="configuracion-title">Configuración</mat-card-title>
+
+  <!-- Info Usuario -->
+  <div style="margin-bottom: 1.5rem; font-weight: 600; font-size: 1.1rem;">
+    Usuario: {{ usuarioNombre }}
+  </div>
+
+  <mat-card-content>
+    <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 400px;">
+
+      <!-- Activar/desactivar impresora con slide toggle -->
+      <mat-slide-toggle
+        [(ngModel)]="activarImpresora"
+        color="primary"
+        >Activar impresora</mat-slide-toggle
+      >
+
+      <!-- Input para nombre de impresora -->
+      <mat-form-field appearance="outline" style="width: 100%;">
+        <mat-label>Nombre de la impresora</mat-label>
+        <input matInput [(ngModel)]="nombreImpresora" [disabled]="!activarImpresora" />
+      </mat-form-field>
+      
+    </div>
+  </mat-card-content>
+</mat-card>

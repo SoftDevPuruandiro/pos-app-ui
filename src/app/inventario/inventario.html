@@ -1,0 +1,148 @@
+<mat-card class="inventario-card">
+	<mat-card-title class="inventario-title">Inventario de productos</mat-card-title>
+	<div style="display: flex; justify-content: flex-end; margin-bottom: 1.2rem;">
+		<button mat-raised-button color="primary" (click)="abrirAgregarProducto()">
+			<mat-icon>add</mat-icon> Agregar producto
+		</button>
+	</div>
+	<mat-card-content>
+		<div style="margin-bottom: 1.2rem;">
+			<mat-form-field appearance="outline" style="width: 50%;">
+				<mat-label>Buscar producto</mat-label>
+				<input matInput [(ngModel)]="filtroInventario" (ngModelChange)="filtrarInventario()"
+					placeholder="Nombre, código..." />
+				<button mat-icon-button matSuffix *ngIf="filtroInventario" (click)="limpiarFiltro()">
+					<mat-icon>close</mat-icon>
+				</button>
+			</mat-form-field>
+		</div>
+		<div class="tabla-scroll-container">
+			<table mat-table [dataSource]="inventario" matSort class="mat-elevation-z1 inventario-table">
+				<ng-container matColumnDef="codigo">
+					<th mat-header-cell *matHeaderCellDef mat-sort-header>Código</th>
+					<td mat-cell *matCellDef="let prod">{{ prod.codigo }}</td>
+				</ng-container>
+				<ng-container matColumnDef="nombre">
+					<th mat-header-cell *matHeaderCellDef mat-sort-header>Producto</th>
+					<td mat-cell *matCellDef="let prod">{{ prod.nombre }}</td>
+				</ng-container>
+				<ng-container matColumnDef="precioCompra">
+					<th mat-header-cell *matHeaderCellDef mat-sort-header>Precio compra</th>
+					<td mat-cell *matCellDef="let prod">${{ prod.precioCompra }}</td>
+				</ng-container>
+				<ng-container matColumnDef="precioVenta">
+					<th mat-header-cell *matHeaderCellDef mat-sort-header>Precio venta</th>
+					<td mat-cell *matCellDef="let prod">${{ prod.precioVenta }}</td>
+				</ng-container>
+				<ng-container matColumnDef="utilidad">
+					<th mat-header-cell *matHeaderCellDef mat-sort-header>Utilidad</th>
+					<td mat-cell *matCellDef="let prod">${{ prod.precioVenta - prod.precioCompra }}</td>
+				</ng-container>
+				<ng-container matColumnDef="stock">
+					<th mat-header-cell *matHeaderCellDef mat-sort-header>Stock</th>
+					<td mat-cell *matCellDef="let prod">{{ prod.stock }}</td>
+				</ng-container>
+				<ng-container matColumnDef="acciones">
+					<th mat-header-cell *matHeaderCellDef>Acciones</th>
+					<td mat-cell *matCellDef="let prod">
+						<button mat-icon-button color="primary"
+							(click)="abrirEditar(prod)"><mat-icon>edit</mat-icon></button>
+						<button mat-icon-button color="accent"
+							(click)="abrirAgregarStock(prod)"><mat-icon>add_box</mat-icon></button>
+						<button mat-icon-button color="warn"
+							(click)="abrirEliminar(prod)"><mat-icon>delete</mat-icon></button>
+					</td>
+				</ng-container>
+				<tr mat-header-row *matHeaderRowDef="['codigo', 'nombre', 'precioCompra', 'precioVenta', 'utilidad', 'stock', 'acciones']"></tr>
+				<tr mat-row *matRowDef="let row; columns: ['codigo', 'nombre', 'precioCompra', 'precioVenta', 'utilidad', 'stock', 'acciones']"></tr>
+			</table>
+		</div>
+		<mat-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons
+			class="pagination"></mat-paginator>
+
+		<!-- Modal Agregar Producto -->
+		<div class="modal" *ngIf="modalAgregarProducto">
+			<div class="modal-content">
+				<h3>Agregar producto</h3>
+				<mat-form-field appearance="outline">
+					<mat-label>Código</mat-label>
+					<input matInput #codigoInput [(ngModel)]="nuevoProducto.codigo" />
+				</mat-form-field>
+				<mat-form-field appearance="outline">
+					<mat-label>Nombre</mat-label>
+					<input matInput [(ngModel)]="nuevoProducto.nombre" />
+				</mat-form-field>
+				<mat-form-field appearance="outline">
+					<mat-label>Precio compra</mat-label>
+					<input matInput type="number" min="0" [(ngModel)]="nuevoProducto.precioCompra" />
+				</mat-form-field>
+				<mat-form-field appearance="outline">
+					<mat-label>Precio venta</mat-label>
+					<input matInput type="number" min="0" [(ngModel)]="nuevoProducto.precioVenta" />
+				</mat-form-field>
+				<mat-form-field appearance="outline">
+					<mat-label>Stock</mat-label>
+					<input matInput type="number" min="0" [(ngModel)]="nuevoProducto.stock" />
+				</mat-form-field>
+				<div class="modal-actions">
+					<button mat-raised-button color="primary" (click)="agregarProducto()"
+						[disabled]="!nuevoProducto.codigo || !nuevoProducto.nombre || nuevoProducto.precio < 0 || nuevoProducto.stock < 0">Agregar</button>
+					<button mat-raised-button color="warn" (click)="cancelarAgregarProducto()">Cancelar</button>
+				</div>
+			</div>
+		</div>
+		<div class="modal" *ngIf="modalAgregarStock">
+			<div class="modal-content">
+				<h3>Agregar stock a {{ modalAgregarStock.nombre }}</h3>
+				<mat-form-field appearance="outline">
+					<mat-label>Cantidad a agregar</mat-label>
+					<input matInput type="number" min="1" [(ngModel)]="stockAgregar" />
+				</mat-form-field>
+				<div class="modal-actions">
+					<button mat-raised-button color="primary" (click)="agregarStock()"
+						[disabled]="stockAgregar < 1">Agregar</button>
+					<button mat-raised-button color="warn" (click)="cancelarAgregarStock()">Cancelar</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Modal Editar Producto -->
+		<div class="modal" *ngIf="modalEditar">
+			<div class="modal-content">
+				<h3>Editar producto</h3>
+				<mat-form-field appearance="outline">
+					<mat-label>Nombre</mat-label>
+					<input matInput [(ngModel)]="editProducto.nombre" />
+				</mat-form-field>
+				<mat-form-field appearance="outline">
+					<mat-label>Precio compra</mat-label>
+					<input matInput type="number" min="0" [(ngModel)]="editProducto.precioCompra" />
+				</mat-form-field>
+				<mat-form-field appearance="outline">
+					<mat-label>Precio venta</mat-label>
+					<input matInput type="number" min="0" [(ngModel)]="editProducto.precioVenta" />
+				</mat-form-field>
+				<mat-form-field appearance="outline">
+					<mat-label>Stock</mat-label>
+					<input matInput type="number" min="0" [(ngModel)]="editProducto.stock" />
+				</mat-form-field>
+				<div class="modal-actions">
+					<button mat-raised-button color="primary" (click)="actualizarProducto()">Actualizar</button>
+					<button mat-raised-button color="warn" (click)="cancelarEditar()">Cancelar</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Modal Eliminar Producto -->
+		<div class="modal" *ngIf="modalEliminar">
+			<div class="modal-content">
+				<h3>¿Eliminar {{ confirmProducto.nombre }}?</h3>
+				<p>Esta acción no se puede deshacer.</p>
+				<div class="modal-actions">
+					<button mat-raised-button color="warn" (click)="confirmarEliminar()">Eliminar</button>
+					<button mat-raised-button color="primary" (click)="cancelarEliminar()">Cancelar</button>
+				</div>
+			</div>
+		</div>
+	</mat-card-content>
+</mat-card>
