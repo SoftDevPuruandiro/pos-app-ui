@@ -79,6 +79,7 @@ export class Inventario implements OnInit, OnDestroy {
   obtenerProductos() {
     this.productoSubscription = this.productoService.obtenerProductos().subscribe({
       next: (data: Producto[]) => {
+        console.log(data)
         this.inventario.data = data;
         this.inventario.sort = this.sort;
         this.inventario.paginator = this.paginator;

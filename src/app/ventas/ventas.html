@@ -4,7 +4,7 @@
 
                 <div style="display:flex; gap:1rem; align-items:flex-end; margin-bottom:1.5rem; flex-wrap:wrap;">
                     <form (submit)="$event.preventDefault()" style="flex:1; min-width:220px;">
-                        <mat-form-field appearance="outline" class="search-bar" style="width:100%;">
+                        <mat-form-field appearance="outline" class="search-bar" style="width:30%;">
                                 <mat-label>Buscar producto</mat-label>
                                 <input matInput #searchInput [formControl]="searchControl" [matAutocomplete]="auto"
                                         (keydown.enter)="onEnter()" autocomplete="off" />

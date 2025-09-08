@@ -75,3 +75,13 @@ export interface CorteCaja {
   updated_at?: string;
   usuario?: User;
 }
+
+/**
+ * Interface para la estructura de la respuesta de la API de totales.
+ */
+interface TotalesDelSistema {
+  total_efectivo_sistema: number;
+  total_tarjeta_sistema: number;
+  total_transferencia_sistema: number;
+  total_ventas_sistema: number;
+}
